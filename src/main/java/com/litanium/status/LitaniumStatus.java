@@ -6,8 +6,6 @@ import org.bukkit.command.CommandExecutor;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 import org.bukkit.plugin.java.JavaPlugin;
-import org.bukkit.scoreboard.Scoreboard;
-import org.bukkit.scoreboard.Team;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -68,37 +66,24 @@ public class LitaniumStatus extends JavaPlugin implements CommandExecutor {
             player.sendMessage("§bСтатус §f" + newStatus + " выключен.");
         } else {
             playerStatuses.put(uuid, newStatus);
-            applyPrefix(player, newStatus, prefix);
+            applyTabPrefix(player, prefix);
             player.sendMessage("§bСтатус §f" + newStatus + " включён.");
         }
         return true;
     }
 
-    private void applyPrefix(Player player, String statusId, String prefix) {
-        Scoreboard board = Bukkit.getScoreboardManager().getMainScoreboard();
-        removeFromStatusTeams(board, player);
-
-        String teamName = "st_" + statusId.toLowerCase();
-        Team team = board.getTeam(teamName);
-        if (team == null) {
-            team = board.registerNewTeam(teamName);
-        }
-        team.setPrefix(prefix);
-        team.addEntry(player.getName());
+    private void applyTabPrefix(Player player, String prefix) {
+        String name = player.getName();
+        // Устанавливает префикс в табе и над головой напрямую через плагин TAB
+        Bukkit.dispatchCommand(Bukkit.getConsoleSender(), "tab player " + name + " tabprefix " + prefix);
+        Bukkit.dispatchCommand(Bukkit.getConsoleSender(), "tab player " + name + " tagprefix " + prefix);
     }
 
     private void clearStatus(Player player) {
         playerStatuses.remove(player.getUniqueId());
-        Scoreboard board = Bukkit.getScoreboardManager().getMainScoreboard();
-        removeFromStatusTeams(board, player);
-    }
-
-    private void removeFromStatusTeams(Scoreboard board, Player player) {
-        for (String name : new String[]{"st_afk", "st_pvp", "st_pve"}) {
-            Team team = board.getTeam(name);
-            if (team != null && team.hasEntry(player.getName())) {
-                team.removeEntry(player.getName());
-            }
-        }
+        String name = player.getName();
+        // Сбрасывает личный префикс обратно к настройкам по умолчанию в TAB
+        Bukkit.dispatchCommand(Bukkit.getConsoleSender(), "tab player " + name + " tabprefix");
+        Bukkit.dispatchCommand(Bukkit.getConsoleSender(), "tab player " + name + " tagprefix");
     }
 }
