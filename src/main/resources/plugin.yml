@@ -1,1 +1,14 @@
-
+name: LitaniumStatus
+version: 1.0
+main: com.litanium.status.LitaniumStatus
+api-version: '1.21'
+commands:
+  afk:
+    description: Включить/выключить статус AFK
+  pvp:
+    description: Включить/выключить статус PVP
+  pve:
+    description: Включить/выключить статус PVE
+  status:
+    description: Сбросить статус
+    usage: /status off
